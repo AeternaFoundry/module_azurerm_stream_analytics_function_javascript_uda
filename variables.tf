@@ -35,6 +35,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_function_javascript_uda : (
+        can(regex("^[a-zA-Z0-9-]{3,63}$", v.name))
+      )
+    ])
+    error_message = "contain only letters, numbers and hyphens. The value must be between 3 and 63 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_function_javascript_uda : (
         alltrue([for item in v.input : (contains(["any", "array", "bigint", "datetime", "float", "nvarchar(max)", "record"], item.type))])
       )
     ])
@@ -56,6 +64,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
